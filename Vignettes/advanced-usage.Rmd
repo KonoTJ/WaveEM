@@ -1,0 +1,558 @@
+---
+title: "Utilisation Avancée de WaveEM"
+author: "KONO TCHOUMBA JORDAN"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Utilisation Avancée de WaveEM}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 6,
+  warning = FALSE,
+  message = FALSE
+)
+library(WaveEM)
+library(ggplot2)
+```
+
+# Introduction
+
+Cette vignette couvre les aspects avancés du package WaveEM pour les utilisateurs
+qui souhaitent personnaliser leurs simulations et optimiser les performances.
+
+# Optimisation des Paramètres de Simulation
+
+## Compromis Résolution vs Vitesse
+
+```{r}
+# Mesurer le temps pour différentes résolutions
+resolutions <- c(30, 50, 100, 150)
+times <- numeric(length(resolutions))
+
+for (i in seq_along(resolutions)) {
+  start_time <- Sys.time()
+  
+  wave <- wifi_wave(
+    source_x = 5,
+    source_y = 5,
+    grid_size = 10,
+    resolution = resolutions[i],
+    time_steps = 10
+  )
+  
+  end_time <- Sys.time()
+  times[i] <- as.numeric(difftime(end_time, start_time, units = "secs"))
+}
+
+# Résultats
+results <- data.frame(
+  Resolution = resolutions,
+  Points = resolutions^2,
+  Temps_secondes = round(times, 2)
+)
+
+print(results)
+```
+
+### Recommandations
+
+- **Démo/Tests rapides** : résolution = 30-50
+- **Usage standard** : résolution = 100
+- **Haute qualité** : résolution = 150-200
+- **Publication/Recherche** : résolution = 300+
+
+## Réduction du Nombre d'Instants Temporels
+
+Pour les visualisations statiques, un seul instant suffit :
+
+```{r}
+# Rapide - un seul instant
+wave_fast <- wifi_wave(
+  source_x = 5,
+  source_y = 5,
+  time_steps = 1  # Un seul instant
+)
+
+# Pour animations - plusieurs instants
+wave_anim <- wifi_wave(
+  source_x = 5,
+  source_y = 5,
+  time_steps = 50  # 50 images
+)
+```
+
+# Configuration Avancée des Murs
+
+## Murs Complexes
+
+Créer une configuration réaliste d'appartement :
+
+```{r}
+# Appartement avec plusieurs pièces
+mur_cuisine <- list(x1 = 3, y1 = 0, x2 = 3, y2 = 5, attenuation_db = 8)
+mur_chambre <- list(x1 = 7, y1 = 0, x2 = 7, y2 = 10, attenuation_db = 10)
+mur_sdb <- list(x1 = 0, y1 = 7, x2 = 3, y2 = 7, attenuation_db = 12)
+
+# Liste de tous les murs
+murs_appartement <- list(mur_cuisine, mur_chambre, mur_sdb)
+
+# Simulation
+wave_appart <- wifi_wave(
+  source_x = 5,
+  source_y = 5,
+  grid_size = 10,
+  walls = murs_appartement,
+  resolution = 80,
+  time_steps = 10
+)
+
+# Visualisation
+plot_wifi(
+  wave_appart,
+  title = "Appartement avec 3 murs",
+  show_walls = TRUE,
+  use_dbm = TRUE
+)
+```
+
+## Différents Matériaux
+
+```{r}
+# Créer murs avec différentes atténuations
+mur_verre <- list(x1 = 2, y1 = 0, x2 = 2, y2 = 10, 
+                  attenuation_db = ATTENUATION_DB$glass)
+
+mur_beton <- list(x1 = 5, y1 = 0, x2 = 5, y2 = 10,
+                  attenuation_db = ATTENUATION_DB$concrete)
+
+mur_metal <- list(x1 = 8, y1 = 0, x2 = 8, y2 = 10,
+                  attenuation_db = ATTENUATION_DB$metal)
+
+wave_materiaux <- wifi_wave(
+  source_x = 1,
+  source_y = 5,
+  walls = list(mur_verre, mur_beton, mur_metal),
+  grid_size = 10,
+  resolution = 100,
+  time_steps = 5
+)
+
+plot_wifi(wave_materiaux, show_walls = TRUE, use_dbm = TRUE,
+          title = "Impact de différents matériaux")
+```
+
+# Analyse Spatiale Avancée
+
+## Créer une Carte de Couverture Détaillée
+
+```{r}
+# Fonction personnalisée pour analyse fine
+analyze_signal_quality <- function(wave_data, thresholds) {
+  last_time <- dim(wave_data$intensity_dbm)[3]
+  signal <- wave_data$intensity_dbm[,,last_time]
+  
+  results <- list()
+  for (i in seq_along(thresholds)) {
+    threshold <- thresholds[i]
+    coverage <- 100 * sum(signal >= threshold) / length(signal)
+    results[[names(thresholds)[i]]] <- coverage
+  }
+  
+  return(results)
+}
+
+# Analyser plusieurs seuils
+thresholds <- c(
+  "Excellent" = -50,
+  "Bon" = -60,
+  "Acceptable" = -70,
+  "Faible" = -80
+)
+
+wave <- wifi_wave(source_x = 5, source_y = 5, grid_size = 10)
+analysis <- analyze_signal_quality(wave, thresholds)
+
+cat("Analyse de Couverture par Qualité :\n")
+for (name in names(analysis)) {
+  cat(sprintf("  %s (>%d dBm) : %.1f%%\n", 
+              name, thresholds[name], analysis[[name]]))
+}
+```
+
+## Heatmap Personnalisée
+
+```{r fig.width=10, fig.height=6}
+# Extraire les données
+last_time <- dim(wave$intensity_dbm)[3]
+data <- expand.grid(
+  x = wave$x,
+  y = wave$y
+)
+data$signal <- as.vector(wave$intensity_dbm[,,last_time])
+
+# Catégoriser le signal
+data$quality <- cut(
+  data$signal,
+  breaks = c(-Inf, -80, -70, -60, -50, Inf),
+  labels = c("Très Faible", "Faible", "Acceptable", "Bon", "Excellent")
+)
+
+# Plot personnalisé
+ggplot(data, aes(x = x, y = y, fill = quality)) +
+  geom_tile() +
+  scale_fill_manual(
+    values = c(
+      "Très Faible" = "#2c3e50",
+      "Faible" = "#3498db",
+      "Acceptable" = "#f39c12",
+      "Bon" = "#e67e22",
+      "Excellent" = "#e74c3c"
+    )
+  ) +
+  geom_point(aes(x = 5, y = 5), color = "white", size = 5, shape = 17) +
+  coord_equal() +
+  labs(
+    title = "Carte de Qualité du Signal WiFi",
+    fill = "Qualité",
+    x = "Position X (m)",
+    y = "Position Y (m)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    legend.position = "right"
+  )
+```
+
+# Optimisation Multi-Critères
+
+## Trouver la Position Optimale du Routeur
+
+```{r eval=FALSE}
+# Fonction d'optimisation
+optimize_router_position <- function(grid_size = 10, 
+                                    resolution = 40,
+                                    search_resolution = 5) {
+  
+  # Grille de recherche
+  x_positions <- seq(1, grid_size-1, length.out = search_resolution)
+  y_positions <- seq(1, grid_size-1, length.out = search_resolution)
+  
+  best_coverage <- 0
+  best_position <- c(0, 0)
+  
+  cat("Recherche de la position optimale...\n")
+  total <- length(x_positions) * length(y_positions)
+  current <- 0
+  
+  for (x in x_positions) {
+    for (y in y_positions) {
+      current <- current + 1
+      
+      # Simuler
+      wave <- wifi_wave(
+        source_x = x,
+        source_y = y,
+        grid_size = grid_size,
+        resolution = resolution,
+        time_steps = 5
+      )
+      
+      # Calculer couverture
+      coverage <- calculate_coverage(wave, threshold_dbm = -70)
+      
+      # Mettre à jour si meilleur
+      if (coverage > best_coverage) {
+        best_coverage <- coverage
+        best_position <- c(x, y)
+      }
+      
+      # Progression
+      if (current %% 5 == 0) {
+        cat(sprintf("  Progression: %d/%d (%.0f%%)\n", 
+                    current, total, 100*current/total))
+      }
+    }
+  }
+  
+  cat(sprintf("\n✓ Position optimale: (%.2f, %.2f)\n", 
+              best_position[1], best_position[2]))
+  cat(sprintf("✓ Couverture maximale: %.1f%%\n", best_coverage))
+  
+  return(list(
+    position = best_position,
+    coverage = best_coverage
+  ))
+}
+
+# Exécuter l'optimisation
+# optimal <- optimize_router_position(grid_size = 10, search_resolution = 5)
+```
+
+# Comparaisons de Fréquences
+
+## WiFi 2.4 GHz vs 5 GHz vs 6 GHz
+
+```{r fig.width=12, fig.height=8}
+library(gridExtra)
+
+# Simuler les 3 fréquences
+frequencies <- list(
+  "2.4 GHz" = FREQ_WIFI_2_4GHZ,
+  "5 GHz" = FREQ_WIFI_5GHZ,
+  "6 GHz" = FREQ_WIFI_6GHZ
+)
+
+# Mur commun
+mur <- list(x1 = 5, y1 = 0, x2 = 5, y2 = 10, attenuation_db = 12)
+
+plots <- list()
+coverages <- numeric(3)
+
+for (i in seq_along(frequencies)) {
+  name <- names(frequencies)[i]
+  freq <- frequencies[[i]]
+  
+  wave <- wifi_wave(
+    source_x = 3,
+    source_y = 5,
+    frequency = freq,
+    grid_size = 10,
+    walls = list(mur),
+    resolution = 70,
+    time_steps = 5
+  )
+  
+  coverages[i] <- calculate_coverage(wave, -70)
+  
+  plots[[i]] <- plot_wifi(
+    wave,
+    title = sprintf("%s - Couverture: %.1f%%", name, coverages[i]),
+    use_dbm = TRUE,
+    show_walls = TRUE
+  )
+}
+
+# Afficher côte à côte
+grid.arrange(grobs = plots, ncol = 2)
+
+# Résumé
+cat("\nComparaison des Fréquences (avec mur béton) :\n")
+for (i in seq_along(frequencies)) {
+  name <- names(frequencies)[i]
+  lambda <- freq_to_wavelength(frequencies[[i]])
+  cat(sprintf("  %s : λ=%.2fcm, Couverture=%.1f%%\n", 
+              name, lambda*100, coverages[i]))
+}
+```
+
+# Export et Sauvegarde
+
+## Sauvegarder les Résultats de Simulation
+
+```{r eval=FALSE}
+# Sauvegarder une simulation
+wave <- wifi_wave(source_x = 5, source_y = 5, grid_size = 10)
+saveRDS(wave, "simulation_wifi.rds")
+
+# Charger plus tard
+wave_loaded <- readRDS("simulation_wifi.rds")
+
+# Exporter les données en CSV
+last_time <- dim(wave$intensity_dbm)[3]
+data <- expand.grid(
+  x = wave$x,
+  y = wave$y
+)
+data$signal_dbm <- as.vector(wave$intensity_dbm[,,last_time])
+data$signal_normalized <- as.vector(wave$intensity[,,last_time])
+
+write.csv(data, "signal_map.csv", row.names = FALSE)
+```
+
+## Exporter des Graphiques Haute Qualité
+
+```{r eval=FALSE}
+# PNG haute résolution
+plot <- plot_wifi(wave, title = "Couverture WiFi HD")
+ggsave(
+  "wifi_coverage_hd.png",
+  plot,
+  width = 12,
+  height = 8,
+  dpi = 300,  # 300 DPI pour impression
+  bg = "white"
+)
+
+# PDF vectoriel (pour publications)
+ggsave(
+  "wifi_coverage.pdf",
+  plot,
+  width = 10,
+  height = 7,
+  device = "pdf"
+)
+```
+
+# Performance et Parallélisation
+
+## Calculs Parallèles (Futur)
+
+Pour accélérer les calculs avec plusieurs positions :
+
+```{r eval=FALSE}
+library(parallel)
+
+# Détecter le nombre de cœurs
+n_cores <- detectCores() - 1
+
+# Fonction à paralléliser
+simulate_position <- function(pos) {
+  wave <- wifi_wave(
+    source_x = pos[1],
+    source_y = pos[2],
+    grid_size = 10,
+    resolution = 50,
+    time_steps = 5
+  )
+  coverage <- calculate_coverage(wave)
+  return(list(position = pos, coverage = coverage))
+}
+
+# Liste de positions à tester
+positions <- list(
+  c(2, 2), c(2, 5), c(2, 8),
+  c(5, 2), c(5, 5), c(5, 8),
+  c(8, 2), c(8, 5), c(8, 8)
+)
+
+# Calcul parallèle
+cl <- makeCluster(n_cores)
+clusterExport(cl, c("wifi_wave", "calculate_coverage"))
+results <- parLapply(cl, positions, simulate_position)
+stopCluster(cl)
+
+# Analyser les résultats
+for (result in results) {
+  cat(sprintf("Position (%.0f, %.0f) : %.1f%% couverture\n",
+              result$position[1], result$position[2], result$coverage))
+}
+```
+
+# Intégration avec Shiny (Exemple)
+
+## Application Interactive Basique
+
+```{r eval=FALSE}
+library(shiny)
+
+ui <- fluidPage(
+  titlePanel("Simulateur WiFi Interactif"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("source_x", "Position X du routeur:", 
+                  min = 1, max = 9, value = 5, step = 0.5),
+      sliderInput("source_y", "Position Y du routeur:", 
+                  min = 1, max = 9, value = 5, step = 0.5),
+      selectInput("frequency", "Fréquence:",
+                  choices = c("2.4 GHz" = 2.4e9, "5 GHz" = 5e9)),
+      sliderInput("power", "Puissance (dBm):",
+                  min = 10, max = 30, value = 20),
+      actionButton("simulate", "Simuler", class = "btn-primary")
+    ),
+    
+    mainPanel(
+      plotOutput("wifiPlot", height = "600px"),
+      verbatimTextOutput("coverage")
+    )
+  )
+)
+
+server <- function(input, output, session) {
+  
+  wave_data <- eventReactive(input$simulate, {
+    wifi_wave(
+      source_x = input$source_x,
+      source_y = input$source_y,
+      frequency = as.numeric(input$frequency),
+      power_dbm = input$power,
+      grid_size = 10,
+      resolution = 80,
+      time_steps = 10
+    )
+  })
+  
+  output$wifiPlot <- renderPlot({
+    req(wave_data())
+    plot_wifi(wave_data(), use_dbm = TRUE, show_source = TRUE)
+  })
+  
+  output$coverage <- renderText({
+    req(wave_data())
+    cov <- calculate_coverage(wave_data(), threshold_dbm = -70)
+    paste0("Couverture réseau : ", round(cov, 1), "%")
+  })
+}
+
+# Lancer l'application
+# shinyApp(ui, server)
+```
+
+# Bonnes Pratiques
+
+## Validation des Résultats
+
+Toujours vérifier la cohérence physique :
+
+```{r}
+wave <- wifi_wave(source_x = 5, source_y = 5)
+
+# 1. Vérifier λf = c
+lambda_f <- wave$wavelength * wave$frequency
+cat(sprintf("λf = %.2e m/s (attendu: %.2e)\n", lambda_f, C_LIGHT))
+
+# 2. Vérifier atténuation avec distance
+# À 1m vs 10m, différence devrait être ~20 dB
+```
+
+## Documentation de vos Simulations
+
+```{r eval=FALSE}
+# Créer un rapport de simulation
+simulation_report <- list(
+  date = Sys.time(),
+  parameters = list(
+    source = c(x = 5, y = 5),
+    frequency = 2.4e9,
+    power = 20,
+    walls = "aucun"
+  ),
+  results = list(
+    coverage = 94.7,
+    dead_zones = 0,
+    max_signal = -15,
+    min_signal = -85
+  )
+)
+
+# Sauvegarder
+saveRDS(simulation_report, "rapport_simulation.rds")
+```
+
+# Ressources Supplémentaires
+
+- Documentation complète : `help(package = "WaveEM")`
+- Issues GitHub : https://github.com/votre-username/WaveEM/issues
+- Contact : votre.email@example.com
+
+---
+
+**Vous maîtrisez maintenant les fonctionnalités avancées de WaveEM !** 🚀

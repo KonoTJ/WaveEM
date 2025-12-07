@@ -1,0 +1,409 @@
+---
+title: "Introduction au Package WaveEM"
+author: "KONO TCHOUMBA JORDAN"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction au Package WaveEM}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+# Introduction
+
+Bienvenue dans le package **WaveEM** (Wave ElectroMagnetism) ! Ce package R permet de simuler et visualiser la propagation d'ondes électromagnétiques, en particulier les ondes WiFi, dans des environnements 2D.
+
+## Objectifs du Package
+
+WaveEM a été conçu pour :
+
+- 📚 **Enseigner** les principes de l'électromagnétisme de manière interactive
+- 🔬 **Simuler** la propagation d'ondes WiFi dans des espaces réels
+- 📊 **Visualiser** l'intensité du signal et identifier les zones mortes
+- 🏠 **Optimiser** le placement des routeurs WiFi pour une meilleure couverture
+- 🎓 **Comprendre** les équations de Maxwell de façon intuitive
+
+## Installation
+
+```{r eval=FALSE}
+# Installation depuis GitHub
+devtools::install_github("votre-username/WaveEM")
+
+# Charger le package
+library(WaveEM)
+```
+
+```{r echo=FALSE}
+# Pour la vignette, on suppose que le package est déjà chargé
+library(WaveEM)
+library(ggplot2)
+```
+
+# Concepts Fondamentaux
+
+## Qu'est-ce qu'une Onde Électromagnétique ?
+
+Une onde électromagnétique est une perturbation qui se propage dans l'espace, composée d'un champ électrique **E** et d'un champ magnétique **B** oscillant perpendiculairement l'un à l'autre et à la direction de propagation.
+
+### Propriétés Clés
+
+- **Vitesse** : $c = 3 \times 10^8$ m/s (vitesse de la lumière)
+- **Relation fréquence-longueur d'onde** : $\lambda = c/f$
+- **Atténuation** : L'intensité diminue avec la distance ($I \propto 1/r^2$)
+
+### Exemple WiFi 2.4 GHz
+
+```{r}
+# Fréquence WiFi standard
+freq_wifi <- 2.4e9  # 2.4 GHz en Hertz
+
+# Calculer la longueur d'onde
+lambda <- freq_to_wavelength(freq_wifi)
+
+cat(sprintf("Fréquence : %.1f GHz\n", freq_wifi / 1e9))
+cat(sprintf("Longueur d'onde : %.2f cm\n", lambda * 100))
+```
+
+La longueur d'onde du WiFi 2.4 GHz est d'environ **12.5 cm**, comparable à la taille d'une carte bancaire !
+
+# Premier Exemple : Simulation Simple
+
+## Configuration de Base
+
+Simulons un routeur WiFi placé au centre d'une pièce de 10m × 10m :
+
+```{r}
+# Créer la simulation
+wave_data <- wifi_wave(
+  source_x = 5,        # Position X du routeur (mètres)
+  source_y = 5,        # Position Y du routeur (mètres)
+  frequency = 2.4e9,   # Fréquence 2.4 GHz
+  power_dbm = 20,      # Puissance d'émission (dBm)
+  grid_size = 10,      # Pièce de 10×10 mètres
+  resolution = 50,     # Grille de 50×50 points
+  time_steps = 20      # 20 instants temporels
+)
+```
+
+## Qu'avons-nous obtenu ?
+
+L'objet `wave_data` contient toutes les informations sur la propagation :
+
+```{r}
+# Structure de l'objet
+names(wave_data)
+
+# Informations clés
+cat(sprintf("Longueur d'onde : %.2f cm\n", wave_data$wavelength * 100))
+cat(sprintf("Fréquence : %.2f GHz\n", wave_data$frequency / 1e9))
+cat(sprintf("Position source : (%.1f, %.1f)\n", 
+            wave_data$source["x"], wave_data$source["y"]))
+```
+
+## Visualisation
+
+Créons une carte de chaleur du signal :
+
+```{r fig.width=8, fig.height=6}
+# Visualiser l'intensité du signal
+plot_wifi(
+  wave_data,
+  title = "Couverture WiFi - Routeur au Centre",
+  use_dbm = TRUE,        # Afficher en dBm
+  show_source = TRUE,    # Montrer la position du routeur
+  threshold_dbm = -70    # Seuil de signal acceptable
+)
+```
+
+### Interprétation
+
+- **Rouge/Orange** : Signal fort (> -50 dBm)
+- **Jaune/Vert** : Signal acceptable (-50 à -70 dBm)
+- **Bleu** : Signal faible (< -70 dBm)
+- **Triangle blanc** : Position du routeur
+
+## Analyse de Couverture
+
+Calculons le pourcentage de la zone avec un signal acceptable :
+
+```{r}
+# Calculer la couverture avec seuil -70 dBm
+coverage <- calculate_coverage(wave_data, threshold_dbm = -70)
+
+cat(sprintf("Couverture du réseau : %.1f%%\n", coverage))
+```
+
+# Effet de la Position du Routeur
+
+## Comparaison : Coin vs Centre
+
+Comparons deux positions différentes :
+
+```{r}
+# Position 1 : Coin
+wave_coin <- wifi_wave(
+  source_x = 2,
+  source_y = 2,
+  grid_size = 10,
+  resolution = 50,
+  time_steps = 10
+)
+
+# Position 2 : Centre (déjà calculé)
+# wave_centre <- wave_data
+
+# Calculer les couvertures
+cov_coin <- calculate_coverage(wave_coin, -70)
+cov_centre <- calculate_coverage(wave_data, -70)
+
+cat("Comparaison de Couverture :\n")
+cat(sprintf("  Coin (2,2)    : %.1f%%\n", cov_coin))
+cat(sprintf("  Centre (5,5)  : %.1f%%\n", cov_centre))
+cat(sprintf("  Différence    : %.1f points\n", cov_centre - cov_coin))
+```
+
+### Visualisation Côte à Côte
+
+```{r fig.width=12, fig.height=5}
+library(gridExtra)
+
+p1 <- plot_wifi(wave_coin, 
+                title = sprintf("Coin - Couverture: %.1f%%", cov_coin),
+                use_dbm = TRUE)
+
+p2 <- plot_wifi(wave_data, 
+                title = sprintf("Centre - Couverture: %.1f%%", cov_centre),
+                use_dbm = TRUE)
+
+grid.arrange(p1, p2, ncol = 2)
+```
+
+### Conclusion
+
+Placer le routeur **au centre** améliore significativement la couverture !
+
+# Effet des Obstacles
+
+## Ajout d'un Mur
+
+Simulons l'effet d'un mur en béton :
+
+```{r}
+# Définir un mur vertical au milieu de la pièce
+mur_beton <- list(
+  x1 = 5,              # Début du mur (x)
+  y1 = 0,              # Début du mur (y)
+  x2 = 5,              # Fin du mur (x)
+  y2 = 10,             # Fin du mur (y)
+  attenuation_db = 12  # Atténuation du béton (dB)
+)
+
+# Simulation avec mur
+wave_avec_mur <- wifi_wave(
+  source_x = 3,
+  source_y = 5,
+  grid_size = 10,
+  walls = list(mur_beton),  # Ajouter le mur
+  resolution = 50,
+  time_steps = 10
+)
+```
+
+## Impact du Mur
+
+```{r}
+# Calculer la couverture
+cov_avec_mur <- calculate_coverage(wave_avec_mur, -70)
+
+# Identifier les zones mortes
+zones_mortes <- find_dead_zones(wave_avec_mur, threshold_dbm = -80)
+
+cat(sprintf("Couverture avec mur : %.1f%%\n", cov_avec_mur))
+cat(sprintf("Nombre de zones mortes : %d\n", nrow(zones_mortes)))
+```
+
+## Visualisation
+
+```{r fig.width=8, fig.height=6}
+plot_wifi(
+  wave_avec_mur,
+  title = "Impact d'un Mur en Béton (12 dB)",
+  use_dbm = TRUE,
+  show_walls = TRUE,  # Afficher le mur
+  show_source = TRUE
+)
+```
+
+### Observation
+
+Le mur crée une **zone d'ombre** visible en bleu foncé derrière l'obstacle. Le signal est atténué d'environ 12 dB en traversant le béton.
+
+# Comparaison de Fréquences
+
+## 2.4 GHz vs 5 GHz
+
+```{r}
+# WiFi 2.4 GHz
+wave_2_4ghz <- wifi_wave(
+  source_x = 5,
+  source_y = 5,
+  frequency = FREQ_WIFI_2_4GHZ,
+  grid_size = 10,
+  resolution = 50,
+  time_steps = 10
+)
+
+# WiFi 5 GHz
+wave_5ghz <- wifi_wave(
+  source_x = 5,
+  source_y = 5,
+  frequency = FREQ_WIFI_5GHZ,
+  grid_size = 10,
+  resolution = 50,
+  time_steps = 10
+)
+
+# Couvertures
+cov_2_4 <- calculate_coverage(wave_2_4ghz, -70)
+cov_5 <- calculate_coverage(wave_5ghz, -70)
+
+cat("Comparaison des Fréquences :\n")
+cat(sprintf("  2.4 GHz : %.1f%% de couverture\n", cov_2_4))
+cat(sprintf("  5 GHz   : %.1f%% de couverture\n", cov_5))
+```
+
+### Propriétés
+
+| Fréquence | Longueur d'onde | Portée | Obstacles |
+|-----------|-----------------|--------|-----------|
+| 2.4 GHz   | ~12.5 cm        | +++    | Meilleure pénétration |
+| 5 GHz     | ~6 cm           | +      | Plus atténuée |
+
+**Recommandation** : 
+- **2.4 GHz** : Meilleure portée, idéal pour grandes surfaces
+- **5 GHz** : Moins d'interférences, idéal pour courtes distances
+
+# Applications Pratiques
+
+## 1. Optimisation de Placement
+
+Testez plusieurs positions pour trouver la meilleure :
+
+```{r eval=FALSE}
+positions <- list(
+  "Entrée" = c(2, 2),
+  "Centre" = c(5, 5),
+  "Bureau" = c(8, 8)
+)
+
+# Comparer toutes les positions
+compare_positions(
+  positions,
+  grid_size = 10,
+  frequency = FREQ_WIFI_2_4GHZ,
+  threshold_dbm = -70
+)
+```
+
+## 2. Planification avec Obstacles
+
+Modélisez votre appartement avec les murs réels :
+
+```{r eval=FALSE}
+# Murs de votre appartement
+mur1 <- list(x1 = 3, y1 = 0, x2 = 3, y2 = 6, attenuation_db = 8)   # Cloison
+mur2 <- list(x1 = 6, y1 = 3, x2 = 10, y2 = 3, attenuation_db = 12) # Béton
+
+wave <- wifi_wave(
+  source_x = 2,
+  source_y = 2,
+  walls = list(mur1, mur2),
+  grid_size = 10
+)
+
+plot_wifi(wave, show_walls = TRUE)
+```
+
+## 3. Décision Répéteur
+
+Identifiez où placer un répéteur WiFi :
+
+```{r eval=FALSE}
+# Trouver les zones faibles
+zones_faibles <- find_dead_zones(wave_data, threshold_dbm = -75)
+
+# Placer le répéteur au centre de la zone morte
+if (nrow(zones_faibles) > 0) {
+  repeteur_x <- mean(zones_faibles$x)
+  repeteur_y <- mean(zones_faibles$y)
+  
+  cat(sprintf("Placer le répéteur à : (%.1f, %.1f)\n", 
+              repeteur_x, repeteur_y))
+}
+```
+
+# Fonctions Principales
+
+## Résumé des Fonctions
+
+| Fonction | Description | Sortie |
+|----------|-------------|--------|
+| `wifi_wave()` | Simule la propagation | Liste avec intensité 3D |
+| `plot_wifi()` | Visualise le signal | Graphique ggplot2 |
+| `animate_wifi()` | Crée une animation | Fichier GIF |
+| `calculate_coverage()` | Calcule la couverture | Pourcentage |
+| `find_dead_zones()` | Identifie zones faibles | Data frame |
+| `compare_positions()` | Compare positions | Grille de graphiques |
+
+## Constantes Disponibles
+
+```{r}
+# Constantes physiques
+cat(sprintf("Vitesse de la lumière : %.0e m/s\n", C_LIGHT))
+cat(sprintf("WiFi 2.4 GHz : %.1f GHz\n", FREQ_WIFI_2_4GHZ / 1e9))
+cat(sprintf("WiFi 5 GHz : %.1f GHz\n", FREQ_WIFI_5GHZ / 1e9))
+
+# Atténuations typiques
+cat("\nAtténuations (dB) :\n")
+for (material in names(ATTENUATION_DB)) {
+  cat(sprintf("  %s : %d dB\n", material, ATTENUATION_DB[[material]]))
+}
+```
+
+# Prochaines Étapes
+
+Pour approfondir :
+
+1. **Tutoriel Théorique** : `vignette("maxwell-equations")` 
+   - Comprendre les équations de Maxwell
+   - Dérivation mathématique
+
+2. **Exemples Avancés** : `vignette("examples")`
+   - Cas d'usage complexes
+   - Optimisation multi-critères
+
+3. **Guide Technique** : `vignette("advanced-usage")`
+   - Personnalisation avancée
+   - Optimisation de performance
+
+# Ressources
+
+- **Documentation** : `?wifi_wave`, `?plot_wifi`
+- **GitHub** : [github.com/user/WaveEM](https://github.com)
+- **Issues** : Rapporter des bugs ou suggestions
+- **Contact** : votre.email@example.com
+
+---
+
+**Bon apprentissage avec WaveEM !** 📡✨

@@ -1,0 +1,16 @@
+citHeader("Pour citer WaveEM dans vos publications, utilisez :")
+
+citEntry(
+  entry = "Manual",
+  title = "WaveEM: Simulation et Visualisation de Propagation d'Ondes Électromagnétiques WiFi",
+  author = personList(as.person("KONO TCHOUMBA JORDAN")),
+  year = "2025",
+  note = "R package version 1.0.0",
+  url = "https://github.com/KonoTJ/WaveEM",
+  textVersion = paste(
+    "KONO TCHOUMBA JORDAN (2025).",
+    "WaveEM: Simulation et Visualisation de Propagation d'Ondes Électromagnétiques WiFi.",
+    "R package version 1.0.0.",
+    "https://github.com/KonoTJ/WaveEM"
+  )
+)

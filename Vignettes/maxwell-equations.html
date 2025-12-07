@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="KONO TCHOUMBA JORDAN" />
+
+<meta name="date" content="2025-12-07" />
+
+<title>Comprendre les Équations de Maxwell</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Comprendre les Équations de Maxwell</h1>
+<h4 class="author">KONO TCHOUMBA JORDAN</h4>
+<h4 class="date">2025-12-07</h4>
+
+
+
+<div id="introduction-aux-équations-de-maxwell" class="section level1">
+<h1>Introduction aux Équations de Maxwell</h1>
+<p>Les <strong>équations de Maxwell</strong> sont quatre équations
+fondamentales qui décrivent comment les champs électriques et
+magnétiques interagissent et se propagent. Elles sont la base de tout
+l’électromagnétisme, y compris le WiFi, la radio, les micro-ondes, et la
+lumière visible.</p>
+<div id="pourquoi-sont-elles-importantes" class="section level2">
+<h2>Pourquoi sont-elles importantes ?</h2>
+<p>Ces équations expliquent : - 📡 Comment fonctionne le WiFi - 📱
+Comment les téléphones communiquent - 💡 Comment la lumière se propage -
+⚡ Comment l’électricité et le magnétisme sont reliés</p>
+</div>
+</div>
+<div id="les-quatre-équations" class="section level1">
+<h1>Les Quatre Équations</h1>
+<div id="loi-de-gauss-électrique" class="section level2">
+<h2>1. Loi de Gauss (Électrique)</h2>
+<p><span class="math display">\[\nabla \cdot \mathbf{E} =
+\frac{\rho}{\varepsilon_0}\]</span></p>
+<p><strong>En français</strong> : Les charges électriques créent des
+champs électriques.</p>
+<div id="signification-intuitive" class="section level3">
+<h3>Signification Intuitive</h3>
+<ul>
+<li>Une charge positive est comme une “source” de champ électrique</li>
+<li>Les lignes de champ <strong>partent</strong> des charges
+positives</li>
+<li>Les lignes de champ <strong>arrivent</strong> aux charges
+négatives</li>
+</ul>
+</div>
+<div id="exemple-pratique" class="section level3">
+<h3>Exemple Pratique</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Charge électrique (Coulombs)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>charge <span class="ot">&lt;-</span> <span class="fl">1e-9</span>  <span class="co"># 1 nanoCoulomb</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Champ électrique à 1 mètre</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>distance <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>E_field <span class="ot">&lt;-</span> charge <span class="sc">/</span> (<span class="dv">4</span> <span class="sc">*</span> pi <span class="sc">*</span> EPSILON_0 <span class="sc">*</span> distance<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Champ électrique à 1m : %.2e V/m</span><span class="sc">\n</span><span class="st">&quot;</span>, E_field))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; Champ électrique à 1m : 8.99e+00 V/m</span></span></code></pre></div>
+</div>
+</div>
+<div id="loi-de-gauss-magnétique" class="section level2">
+<h2>2. Loi de Gauss (Magnétique)</h2>
+<p><span class="math display">\[\nabla \cdot \mathbf{B} = 0\]</span></p>
+<p><strong>En français</strong> : Il n’existe pas de “monopole
+magnétique” (pas d’aimant avec un seul pôle).</p>
+<div id="signification-intuitive-1" class="section level3">
+<h3>Signification Intuitive</h3>
+<ul>
+<li>Les lignes de champ magnétique sont toujours des <strong>boucles
+fermées</strong></li>
+<li>Elles ne commencent ni ne se terminent nulle part</li>
+<li>Un aimant a toujours un pôle Nord <strong>ET</strong> un pôle
+Sud</li>
+</ul>
+</div>
+<div id="conséquence" class="section level3">
+<h3>Conséquence</h3>
+<p>Si vous coupez un aimant en deux, vous obtenez deux aimants avec
+chacun un pôle N et un pôle S, jamais un aimant avec uniquement un pôle
+!</p>
+</div>
+</div>
+<div id="loi-de-faraday" class="section level2">
+<h2>3. Loi de Faraday</h2>
+<p><span class="math display">\[\nabla \times \mathbf{E} =
+-\frac{\partial \mathbf{B}}{\partial t}\]</span></p>
+<p><strong>En français</strong> : Un champ magnétique qui varie dans le
+temps crée un champ électrique.</p>
+<div id="signification-intuitive-2" class="section level3">
+<h3>Signification Intuitive</h3>
+<ul>
+<li>Un aimant en mouvement crée de l’électricité</li>
+<li>C’est le principe des <strong>générateurs électriques</strong></li>
+<li>Le signe négatif indique l’opposition au changement (loi de
+Lenz)</li>
+</ul>
+</div>
+<div id="application-générateur" class="section level3">
+<h3>Application : Générateur</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Flux magnétique variable</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>B_initial <span class="ot">&lt;-</span> <span class="fl">0.1</span>  <span class="co"># Tesla</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>B_final <span class="ot">&lt;-</span> <span class="fl">0.5</span>    <span class="co"># Tesla</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>delta_t <span class="ot">&lt;-</span> <span class="fl">0.01</span>   <span class="co"># secondes</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># Champ électrique induit (proportionnel au taux de variation)</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>dB_dt <span class="ot">&lt;-</span> (B_final <span class="sc">-</span> B_initial) <span class="sc">/</span> delta_t</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>E_induced <span class="ot">&lt;-</span> <span class="sc">-</span>dB_dt  <span class="co"># Proportionnel (géométrie simplifiée)</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Taux de variation de B : %.1f T/s</span><span class="sc">\n</span><span class="st">&quot;</span>, dB_dt))</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; Taux de variation de B : 40.0 T/s</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Champ E induit (proportionnel) : %.1f V/m</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">abs</span>(E_induced)))</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; Champ E induit (proportionnel) : 40.0 V/m</span></span></code></pre></div>
+</div>
+</div>
+<div id="loi-dampère-maxwell" class="section level2">
+<h2>4. Loi d’Ampère-Maxwell</h2>
+<p><span class="math display">\[\nabla \times \mathbf{B} = \mu_0
+\mathbf{J} + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial
+t}\]</span></p>
+<p><strong>En français</strong> : Un courant électrique
+<strong>OU</strong> un champ électrique variable crée un champ
+magnétique.</p>
+<div id="signification-intuitive-3" class="section level3">
+<h3>Signification Intuitive</h3>
+<ul>
+<li>Un fil avec du courant crée un champ magnétique autour</li>
+<li>C’est le principe des <strong>électroaimants</strong></li>
+<li>Le terme <span class="math inline">\(\frac{\partial
+\mathbf{E}}{\partial t}\)</span> (ajouté par Maxwell) prédit les ondes
+EM !</li>
+</ul>
+</div>
+<div id="application-électroaimant" class="section level3">
+<h3>Application : Électroaimant</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Courant dans un fil</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>current <span class="ot">&lt;-</span> <span class="dv">5</span>  <span class="co"># Ampères</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>distance <span class="ot">&lt;-</span> <span class="fl">0.1</span>  <span class="co"># 10 cm du fil</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co"># Champ magnétique autour du fil</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>B_field <span class="ot">&lt;-</span> (MU_0 <span class="sc">*</span> current) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> distance)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Courant : %.0f A</span><span class="sc">\n</span><span class="st">&quot;</span>, current))</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; Courant : 5 A</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Champ B à %.0f cm : %.2e Tesla</span><span class="sc">\n</span><span class="st">&quot;</span>, distance <span class="sc">*</span> <span class="dv">100</span>, B_field))</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; Champ B à 10 cm : 1.00e-05 Tesla</span></span></code></pre></div>
+</div>
+</div>
+</div>
+<div id="ondes-électromagnétiques" class="section level1">
+<h1>Ondes Électromagnétiques</h1>
+<div id="la-grande-découverte-de-maxwell" class="section level2">
+<h2>La Grande Découverte de Maxwell</h2>
+<p>En combinant ses quatre équations, Maxwell a découvert quelque chose
+d’extraordinaire : <strong>les ondes électromagnétiques</strong> !</p>
+<div id="dérivation-simplifiée" class="section level3">
+<h3>Dérivation Simplifiée</h3>
+<p>À partir des équations de Faraday et d’Ampère-Maxwell dans le vide
+(pas de charges, pas de courant) :</p>
+<ol style="list-style-type: decimal">
+<li>Un champ E variable crée un champ B (Ampère-Maxwell)</li>
+<li>Ce champ B variable crée un champ E (Faraday)</li>
+<li>Ce nouveau champ E crée un nouveau champ B… et ainsi de suite !</li>
+</ol>
+<p>Résultat : <strong>une onde qui se propage toute seule</strong> !</p>
+</div>
+</div>
+<div id="équation-donde" class="section level2">
+<h2>Équation d’Onde</h2>
+<p>En manipulant mathématiquement les équations de Maxwell, on obtient
+:</p>
+<p><span class="math display">\[\frac{\partial^2 \mathbf{E}}{\partial
+t^2} = c^2 \nabla^2 \mathbf{E}\]</span></p>
+<p>où <span class="math inline">\(c = \frac{1}{\sqrt{\mu_0
+\varepsilon_0}}\)</span> est la <strong>vitesse de
+propagation</strong>.</p>
+<div id="calcul-de-la-vitesse" class="section level3">
+<h3>Calcul de la Vitesse</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Vitesse de propagation calculée</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>c_calculated <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">sqrt</span>(MU_0 <span class="sc">*</span> EPSILON_0)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Vitesse calculée : %.6e m/s</span><span class="sc">\n</span><span class="st">&quot;</span>, c_calculated))</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; Vitesse calculée : 2.997925e+08 m/s</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Vitesse de la lumière : %.6e m/s</span><span class="sc">\n</span><span class="st">&quot;</span>, C_LIGHT))</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Vitesse de la lumière : 2.997925e+08 m/s</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Différence : %.2f%%</span><span class="sc">\n</span><span class="st">&quot;</span>, </span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>            <span class="fu">abs</span>(c_calculated <span class="sc">-</span> C_LIGHT) <span class="sc">/</span> C_LIGHT <span class="sc">*</span> <span class="dv">100</span>))</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Différence : 0.00%</span></span></code></pre></div>
+<p><strong>Conclusion de Maxwell</strong> : La lumière est une onde
+électromagnétique !</p>
+</div>
+</div>
+</div>
+<div id="application-au-wifi" class="section level1">
+<h1>Application au WiFi</h1>
+<div id="onde-plane" class="section level2">
+<h2>Onde Plane</h2>
+<p>Pour une onde WiFi se propageant dans la direction <span class="math inline">\(x\)</span>, la solution la plus simple est une
+<strong>onde plane</strong> :</p>
+<p><span class="math display">\[\mathbf{E}(x,t) = E_0 \sin(kx - \omega
+t)\]</span></p>
+<p>où : - <span class="math inline">\(E_0\)</span> = amplitude du champ
+électrique - <span class="math inline">\(k =
+\frac{2\pi}{\lambda}\)</span> = nombre d’onde (rad/m) - <span class="math inline">\(\omega = 2\pi f\)</span> = fréquence angulaire
+(rad/s) - <span class="math inline">\(\lambda\)</span> = longueur d’onde
+(m) - <span class="math inline">\(f\)</span> = fréquence (Hz)</p>
+<div id="relations-fondamentales" class="section level3">
+<h3>Relations Fondamentales</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Fréquence WiFi 2.4 GHz</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>freq <span class="ot">&lt;-</span> FREQ_WIFI_2_4GHZ</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Calculer les paramètres de l&#39;onde</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>lambda <span class="ot">&lt;-</span> C_LIGHT <span class="sc">/</span> freq</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">/</span> lambda</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> freq</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>period <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> freq</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Paramètres de l&#39;onde WiFi 2.4 GHz :</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; Paramètres de l&#39;onde WiFi 2.4 GHz :</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Fréquence (f) : %.2e Hz</span><span class="sc">\n</span><span class="st">&quot;</span>, freq))</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;   Fréquence (f) : 2.40e+09 Hz</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Longueur d&#39;onde (λ) : %.4f m = %.2f cm</span><span class="sc">\n</span><span class="st">&quot;</span>, lambda, lambda <span class="sc">*</span> <span class="dv">100</span>))</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt;   Longueur d&#39;onde (λ) : 0.1249 m = 12.49 cm</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Nombre d&#39;onde (k) : %.2f rad/m</span><span class="sc">\n</span><span class="st">&quot;</span>, k))</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt;   Nombre d&#39;onde (k) : 50.30 rad/m</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Fréquence angulaire (ω) : %.2e rad/s</span><span class="sc">\n</span><span class="st">&quot;</span>, omega))</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt;   Fréquence angulaire (ω) : 1.51e+10 rad/s</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;  Période (T) : %.2e s</span><span class="sc">\n</span><span class="st">&quot;</span>, period))</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt;   Période (T) : 4.17e-10 s</span></span></code></pre></div>
+</div>
+</div>
+<div id="relation-de-dispersion" class="section level2">
+<h2>Relation de Dispersion</h2>
+<p>Pour les ondes électromagnétiques dans le vide :</p>
+<p><span class="math display">\[\omega = ck\]</span></p>
+<p>ou de façon équivalente :</p>
+<p><span class="math display">\[\lambda f = c\]</span></p>
+<div id="vérification" class="section level3">
+<h3>Vérification</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Vérifier la relation λf = c</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>product <span class="ot">&lt;-</span> lambda <span class="sc">*</span> freq</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;λ × f = %.6e m/s</span><span class="sc">\n</span><span class="st">&quot;</span>, product))</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; λ × f = 2.997925e+08 m/s</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;c = %.6e m/s</span><span class="sc">\n</span><span class="st">&quot;</span>, C_LIGHT))</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; c = 2.997925e+08 m/s</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;Correspond ? %s</span><span class="sc">\n</span><span class="st">&quot;</span>, </span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>            <span class="fu">ifelse</span>(<span class="fu">abs</span>(product <span class="sc">-</span> C_LIGHT) <span class="sc">&lt;</span> <span class="dv">1</span>, <span class="st">&quot;✓ OUI&quot;</span>, <span class="st">&quot;✗ NON&quot;</span>)))</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; Correspond ? ✓ OUI</span></span></code></pre></div>
+</div>
+</div>
+</div>
+<div id="implémentation-dans-waveem" class="section level1">
+<h1>Implémentation dans WaveEM</h1>
+<div id="onde-circulaire-2d" class="section level2">
+<h2>Onde Circulaire 2D</h2>
+<p>Pour un routeur WiFi (source ponctuelle), on utilise une <strong>onde
+circulaire</strong> :</p>
+<p><span class="math display">\[E(r,t) = \frac{E_0}{r} \sin(kr - \omega
+t)\]</span></p>
+<p>Le facteur <span class="math inline">\(\frac{1}{r}\)</span>
+représente l’<strong>atténuation géométrique</strong> en 2D.</p>
+<div id="simulation" class="section level3">
+<h3>Simulation</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Créer une simulation</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>wave <span class="ot">&lt;-</span> <span class="fu">wifi_wave</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">source_x =</span> <span class="dv">5</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">source_y =</span> <span class="dv">5</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">frequency =</span> FREQ_WIFI_2_4GHZ,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">grid_size =</span> <span class="dv">10</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">resolution =</span> <span class="dv">100</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">time_steps =</span> <span class="dv">50</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; Calcul de la propagation de l&#39;onde...</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;   Progression: 10/50 instants</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;   Progression: 20/50 instants</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;   Progression: 30/50 instants</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt;   Progression: 40/50 instants</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt;   Progression: 50/50 instants</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; Calcul terminé!</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co"># Visualiser à un instant donné</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="fu">plot_wifi</span>(</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  wave,</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  <span class="at">time_point =</span> <span class="dv">25</span>,  <span class="co"># Milieu de la simulation</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Onde Circulaire WiFi - Instant t = 25&quot;</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+</div>
+<div id="atténuation-en-espace-libre" class="section level2">
+<h2>Atténuation en Espace Libre</h2>
+<p>La <strong>formule de Friis</strong> donne l’atténuation du signal
+avec la distance :</p>
+<p><span class="math display">\[\text{Path Loss (dB)} = 20 \log_{10}(d)
++ 20 \log_{10}(f) + 20 \log_{10}\left(\frac{4\pi}{c}\right)\]</span></p>
+<div id="calcul-pratique" class="section level3">
+<h3>Calcul Pratique</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Atténuation à différentes distances pour WiFi 2.4 GHz</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>distances <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>freq <span class="ot">&lt;-</span> FREQ_WIFI_2_4GHZ</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Atténuation en espace libre (WiFi 2.4 GHz) :</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; Atténuation en espace libre (WiFi 2.4 GHz) :</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Distance | Path Loss</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; Distance | Path Loss</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;---------|----------</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; ---------|----------</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="cf">for</span> (d <span class="cf">in</span> distances) {</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  pl <span class="ot">&lt;-</span> <span class="fu">free_space_path_loss</span>(d, freq)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%4d m   | %6.1f dB</span><span class="sc">\n</span><span class="st">&quot;</span>, d, pl))</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>}</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt;    1 m   |   40.1 dB</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt;    5 m   |   54.0 dB</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt;   10 m   |   60.1 dB</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt;   20 m   |   66.1 dB</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt;   50 m   |   74.0 dB</span></span></code></pre></div>
+<p><strong>Observation</strong> : Chaque doublement de distance ajoute
+~6 dB d’atténuation !</p>
+</div>
+</div>
+<div id="effet-des-obstacles" class="section level2">
+<h2>Effet des Obstacles</h2>
+<p>Un mur atténue le signal selon sa composition. On modélise cela par
+une <strong>perte supplémentaire en dB</strong> :</p>
+<p><span class="math display">\[P_{\text{après mur}} = P_{\text{avant
+mur}} - \text{Atténuation}_{\text{mur}}\]</span></p>
+<div id="atténuations-typiques" class="section level3">
+<h3>Atténuations Typiques</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Atténuation des matériaux (WiFi 2.4 GHz) :</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; Atténuation des matériaux (WiFi 2.4 GHz) :</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Matériau    | Atténuation</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; Matériau    | Atténuation</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;------------|------------</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; ------------|------------</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="cf">for</span> (material <span class="cf">in</span> <span class="fu">names</span>(ATTENUATION_DB)) {</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  att <span class="ot">&lt;-</span> ATTENUATION_DB[[material]]</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%-11s | %3d dB</span><span class="sc">\n</span><span class="st">&quot;</span>, material, att))</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>}</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; air         |   0 dB</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; glass       |   2 dB</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; wood        |   4 dB</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; brick       |   8 dB</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; concrete    |  12 dB</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; metal       |  20 dB</span></span></code></pre></div>
+</div>
+<div id="simulation-avec-mur" class="section level3">
+<h3>Simulation avec Mur</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">library</span>(gridExtra)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># Sans mur</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>wave_no_wall <span class="ot">&lt;-</span> <span class="fu">wifi_wave</span>(</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">source_x =</span> <span class="dv">3</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="at">source_y =</span> <span class="dv">5</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="at">grid_size =</span> <span class="dv">10</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">walls =</span> <span class="cn">NULL</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="at">resolution =</span> <span class="dv">60</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="at">time_steps =</span> <span class="dv">10</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; Calcul de la propagation de l&#39;onde...</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt;   Progression: 10/10 instants</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; Calcul terminé!</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co"># Avec mur en béton</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a>mur <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">x1 =</span> <span class="dv">5</span>, <span class="at">y1 =</span> <span class="dv">0</span>, <span class="at">x2 =</span> <span class="dv">5</span>, <span class="at">y2 =</span> <span class="dv">10</span>, <span class="at">attenuation_db =</span> <span class="dv">12</span>)</span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>wave_with_wall <span class="ot">&lt;-</span> <span class="fu">wifi_wave</span>(</span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a>  <span class="at">source_x =</span> <span class="dv">3</span>,</span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a>  <span class="at">source_y =</span> <span class="dv">5</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a>  <span class="at">grid_size =</span> <span class="dv">10</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a>  <span class="at">walls =</span> <span class="fu">list</span>(mur),</span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a>  <span class="at">resolution =</span> <span class="dv">60</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a>  <span class="at">time_steps =</span> <span class="dv">10</span></span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a>)</span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt; Calcul de la propagation de l&#39;onde...</span></span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt;   Progression: 10/10 instants</span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt; Calcul terminé!</span></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="co"># Comparer visuellement</span></span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">plot_wifi</span>(wave_no_wall, <span class="at">title =</span> <span class="st">&quot;Sans Mur&quot;</span>, <span class="at">use_dbm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">plot_wifi</span>(wave_with_wall, <span class="at">title =</span> <span class="st">&quot;Avec Mur (12 dB)&quot;</span>, </span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a>                <span class="at">use_dbm =</span> <span class="cn">TRUE</span>, <span class="at">show_walls =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="fu">grid.arrange</span>(p1, p2, <span class="at">ncol =</span> <span class="dv">2</span>)</span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a><span class="co">#&gt; Warning in geom_segment(aes(x = wall$x1, y = wall$y1, xend = wall$x2, yend = wall$y2), : All aesthetics have length 1, but the data has 3600 rows.</span></span>
+<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a><span class="co">#&gt; ℹ Please consider using `annotate()` or provide this layer with data containing</span></span>
+<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a><span class="co">#&gt;   a single row.</span></span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+</div>
+</div>
+<div id="vecteur-de-poynting" class="section level1">
+<h1>Vecteur de Poynting</h1>
+<p>Le <strong>vecteur de Poynting</strong> <span class="math inline">\(\mathbf{S}\)</span> représente le flux d’énergie
+électromagnétique :</p>
+<p><span class="math display">\[\mathbf{S} = \frac{1}{\mu_0} \mathbf{E}
+\times \mathbf{B}\]</span></p>
+<div id="propriétés" class="section level3">
+<h3>Propriétés</h3>
+<ul>
+<li>Direction : direction de propagation de l’onde</li>
+<li>Magnitude : puissance par unité de surface (W/m²)</li>
+<li><span class="math inline">\(|\mathbf{S}| \propto E^2 \propto
+B^2\)</span></li>
+</ul>
+</div>
+<div id="intensité-du-signal" class="section level3">
+<h3>Intensité du Signal</h3>
+<p>Dans WaveEM, l’intensité affichée est proportionnelle à <span class="math inline">\(|\mathbf{S}|\)</span> :</p>
+<p><span class="math display">\[I \propto E^2 \propto
+\frac{1}{r^2}\]</span></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Exemple de calcul d&#39;intensité</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>E0 <span class="ot">&lt;-</span> <span class="dv">1</span>  <span class="co"># Champ E normalisé</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>distances <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Intensité vs Distance :</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; Intensité vs Distance :</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Distance | Intensité Relative</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; Distance | Intensité Relative</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;---------|-------------------</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; ---------|-------------------</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="cf">for</span> (r <span class="cf">in</span> distances) {</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  intensity <span class="ot">&lt;-</span> (E0 <span class="sc">/</span> r)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%4d m   | %.4f</span><span class="sc">\n</span><span class="st">&quot;</span>, r, intensity))</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>}</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt;    1 m   | 1.0000</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt;    2 m   | 0.2500</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co">#&gt;    5 m   | 0.0400</span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co">#&gt;   10 m   | 0.0100</span></span></code></pre></div>
+</div>
+</div>
+<div id="équations-de-maxwell-en-contexte" class="section level1">
+<h1>Équations de Maxwell en Contexte</h1>
+<div id="forme-intégrale-vs-différentielle" class="section level2">
+<h2>Forme Intégrale vs Différentielle</h2>
+<p>Les équations de Maxwell existent sous deux formes :</p>
+<div id="forme-différentielle-utilisée-ici" class="section level3">
+<h3>Forme Différentielle (utilisée ici)</h3>
+<ul>
+<li><span class="math inline">\(\nabla \cdot \mathbf{E} =
+\rho/\varepsilon_0\)</span></li>
+<li><span class="math inline">\(\nabla \cdot \mathbf{B} =
+0\)</span></li>
+<li><span class="math inline">\(\nabla \times \mathbf{E} = -\partial
+\mathbf{B}/\partial t\)</span></li>
+<li><span class="math inline">\(\nabla \times \mathbf{B} = \mu_0
+\mathbf{J} + \mu_0\varepsilon_0 \partial \mathbf{E}/\partial
+t\)</span></li>
+</ul>
+<p><strong>Avantage</strong> : Compactes, élégantes, adaptées aux
+calculs</p>
+</div>
+<div id="forme-intégrale" class="section level3">
+<h3>Forme Intégrale</h3>
+<p><span class="math display">\[\oint \mathbf{E} \cdot d\mathbf{A} =
+\frac{Q}{\varepsilon_0}\]</span> <span class="math display">\[\oint
+\mathbf{B} \cdot d\mathbf{A} = 0\]</span> <span class="math display">\[\oint \mathbf{E} \cdot d\mathbf{l} =
+-\frac{d\Phi_B}{dt}\]</span> <span class="math display">\[\oint
+\mathbf{B} \cdot d\mathbf{l} = \mu_0 I + \mu_0\varepsilon_0
+\frac{d\Phi_E}{dt}\]</span></p>
+<p><strong>Avantage</strong> : Plus intuitives physiquement</p>
+</div>
+</div>
+<div id="simplifications-pour-wifi" class="section level2">
+<h2>Simplifications pour WiFi</h2>
+<p>Pour le WiFi (ondes dans le vide, pas de charges libres) :</p>
+<ul>
+<li><span class="math inline">\(\rho = 0\)</span> (pas de charges)</li>
+<li><span class="math inline">\(\mathbf{J} = 0\)</span> (pas de
+courant)</li>
+</ul>
+<p>Les équations deviennent :</p>
+<p><span class="math display">\[\nabla \cdot \mathbf{E} = 0\]</span>
+<span class="math display">\[\nabla \cdot \mathbf{B} = 0\]</span> <span class="math display">\[\nabla \times \mathbf{E} = -\frac{\partial
+\mathbf{B}}{\partial t}\]</span> <span class="math display">\[\nabla
+\times \mathbf{B} = \mu_0\varepsilon_0 \frac{\partial
+\mathbf{E}}{\partial t}\]</span></p>
+<p>C’est cette version simplifiée qu’implémente WaveEM !</p>
+</div>
+</div>
+<div id="limitations-et-extensions" class="section level1">
+<h1>Limitations et Extensions</h1>
+<div id="limitations-du-modèle-actuel" class="section level2">
+<h2>Limitations du Modèle Actuel</h2>
+<ol style="list-style-type: decimal">
+<li><strong>2D seulement</strong> : Pas de variation en hauteur</li>
+<li><strong>Murs simples</strong> : Représentés par des lignes</li>
+<li><strong>Pas de réflexions multiples</strong> : Un seul passage à
+travers les murs</li>
+<li><strong>Milieu homogène</strong> : Même permittivité partout</li>
+</ol>
+</div>
+<div id="extensions-possibles-v2.0" class="section level2">
+<h2>Extensions Possibles (v2.0)</h2>
+<ol style="list-style-type: decimal">
+<li><strong>Simulation 3D complète</strong></li>
+<li><strong>Réflexions et diffractions</strong> sur les murs</li>
+<li><strong>Milieux dispersifs</strong> (ε et μ dépendant de la
+fréquence)</li>
+<li><strong>Interférences</strong> entre plusieurs sources</li>
+<li><strong>Effet Doppler</strong> pour sources en mouvement</li>
+</ol>
+</div>
+</div>
+<div id="références" class="section level1">
+<h1>Références</h1>
+<div id="textes-classiques" class="section level2">
+<h2>Textes Classiques</h2>
+<ol style="list-style-type: decimal">
+<li><strong>Griffiths, D.J.</strong> (2017). <em>Introduction to
+Electrodynamics</em>. 4th ed.
+<ul>
+<li>Chapitre 9 : Electromagnetic Waves</li>
+</ul></li>
+<li><strong>Jackson, J.D.</strong> (1998). <em>Classical
+Electrodynamics</em>. 3rd ed.
+<ul>
+<li>Référence avancée</li>
+</ul></li>
+<li><strong>Feynman, R.P.</strong> (1964). <em>The Feynman Lectures on
+Physics</em>, Vol. II
+<ul>
+<li>Approche intuitive et pédagogique</li>
+</ul></li>
+</ol>
+</div>
+<div id="ressources-en-ligne" class="section level2">
+<h2>Ressources en Ligne</h2>
+<ul>
+<li><strong>MIT OpenCourseWare</strong> : 8.02 Electricity and
+Magnetism</li>
+<li><strong>Khan Academy</strong> : Electromagnetic waves</li>
+<li><strong>3Blue1Brown</strong> : Visualisations animées</li>
+</ul>
+</div>
+<div id="articles-originaux" class="section level2">
+<h2>Articles Originaux</h2>
+<ul>
+<li><strong>Maxwell, J.C.</strong> (1865). “A Dynamical Theory of the
+Electromagnetic Field”
+<ul>
+<li>L’article qui a tout changé !</li>
+</ul></li>
+</ul>
+<hr />
+<p><strong>Vous avez maintenant les bases théoriques pour comprendre
+comment WaveEM fonctionne !</strong> 🎓⚡</p>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

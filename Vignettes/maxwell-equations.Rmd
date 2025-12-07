@@ -1,0 +1,451 @@
+---
+title: "Comprendre les Équations de Maxwell"
+author: "KONO TCHOUMBA JORDAN"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comprendre les Équations de Maxwell}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(WaveEM)
+```
+
+# Introduction aux Équations de Maxwell
+
+Les **équations de Maxwell** sont quatre équations fondamentales qui décrivent comment les champs électriques et magnétiques interagissent et se propagent. Elles sont la base de tout l'électromagnétisme, y compris le WiFi, la radio, les micro-ondes, et la lumière visible.
+
+## Pourquoi sont-elles importantes ?
+
+Ces équations expliquent :
+- 📡 Comment fonctionne le WiFi
+- 📱 Comment les téléphones communiquent
+- 💡 Comment la lumière se propage
+- ⚡ Comment l'électricité et le magnétisme sont reliés
+
+# Les Quatre Équations
+
+## 1. Loi de Gauss (Électrique)
+
+$$\nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}$$
+
+**En français** : Les charges électriques créent des champs électriques.
+
+### Signification Intuitive
+
+- Une charge positive est comme une "source" de champ électrique
+- Les lignes de champ **partent** des charges positives
+- Les lignes de champ **arrivent** aux charges négatives
+
+### Exemple Pratique
+
+```{r}
+# Charge électrique (Coulombs)
+charge <- 1e-9  # 1 nanoCoulomb
+
+# Champ électrique à 1 mètre
+distance <- 1
+E_field <- charge / (4 * pi * EPSILON_0 * distance^2)
+
+cat(sprintf("Champ électrique à 1m : %.2e V/m\n", E_field))
+```
+
+## 2. Loi de Gauss (Magnétique)
+
+$$\nabla \cdot \mathbf{B} = 0$$
+
+**En français** : Il n'existe pas de "monopole magnétique" (pas d'aimant avec un seul pôle).
+
+### Signification Intuitive
+
+- Les lignes de champ magnétique sont toujours des **boucles fermées**
+- Elles ne commencent ni ne se terminent nulle part
+- Un aimant a toujours un pôle Nord **ET** un pôle Sud
+
+### Conséquence
+
+Si vous coupez un aimant en deux, vous obtenez deux aimants avec chacun un pôle N et un pôle S, jamais un aimant avec uniquement un pôle !
+
+## 3. Loi de Faraday
+
+$$\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}$$
+
+**En français** : Un champ magnétique qui varie dans le temps crée un champ électrique.
+
+### Signification Intuitive
+
+- Un aimant en mouvement crée de l'électricité
+- C'est le principe des **générateurs électriques**
+- Le signe négatif indique l'opposition au changement (loi de Lenz)
+
+### Application : Générateur
+
+```{r}
+# Flux magnétique variable
+B_initial <- 0.1  # Tesla
+B_final <- 0.5    # Tesla
+delta_t <- 0.01   # secondes
+
+# Champ électrique induit (proportionnel au taux de variation)
+dB_dt <- (B_final - B_initial) / delta_t
+E_induced <- -dB_dt  # Proportionnel (géométrie simplifiée)
+
+cat(sprintf("Taux de variation de B : %.1f T/s\n", dB_dt))
+cat(sprintf("Champ E induit (proportionnel) : %.1f V/m\n", abs(E_induced)))
+```
+
+## 4. Loi d'Ampère-Maxwell
+
+$$\nabla \times \mathbf{B} = \mu_0 \mathbf{J} + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}$$
+
+**En français** : Un courant électrique **OU** un champ électrique variable crée un champ magnétique.
+
+### Signification Intuitive
+
+- Un fil avec du courant crée un champ magnétique autour
+- C'est le principe des **électroaimants**
+- Le terme $\frac{\partial \mathbf{E}}{\partial t}$ (ajouté par Maxwell) prédit les ondes EM !
+
+### Application : Électroaimant
+
+```{r}
+# Courant dans un fil
+current <- 5  # Ampères
+distance <- 0.1  # 10 cm du fil
+
+# Champ magnétique autour du fil
+B_field <- (MU_0 * current) / (2 * pi * distance)
+
+cat(sprintf("Courant : %.0f A\n", current))
+cat(sprintf("Champ B à %.0f cm : %.2e Tesla\n", distance * 100, B_field))
+```
+
+# Ondes Électromagnétiques
+
+## La Grande Découverte de Maxwell
+
+En combinant ses quatre équations, Maxwell a découvert quelque chose d'extraordinaire : **les ondes électromagnétiques** !
+
+### Dérivation Simplifiée
+
+À partir des équations de Faraday et d'Ampère-Maxwell dans le vide (pas de charges, pas de courant) :
+
+1. Un champ E variable crée un champ B (Ampère-Maxwell)
+2. Ce champ B variable crée un champ E (Faraday)
+3. Ce nouveau champ E crée un nouveau champ B... et ainsi de suite !
+
+Résultat : **une onde qui se propage toute seule** !
+
+## Équation d'Onde
+
+En manipulant mathématiquement les équations de Maxwell, on obtient :
+
+$$\frac{\partial^2 \mathbf{E}}{\partial t^2} = c^2 \nabla^2 \mathbf{E}$$
+
+où $c = \frac{1}{\sqrt{\mu_0 \varepsilon_0}}$ est la **vitesse de propagation**.
+
+### Calcul de la Vitesse
+
+```{r}
+# Vitesse de propagation calculée
+c_calculated <- 1 / sqrt(MU_0 * EPSILON_0)
+
+cat(sprintf("Vitesse calculée : %.6e m/s\n", c_calculated))
+cat(sprintf("Vitesse de la lumière : %.6e m/s\n", C_LIGHT))
+cat(sprintf("Différence : %.2f%%\n", 
+            abs(c_calculated - C_LIGHT) / C_LIGHT * 100))
+```
+
+**Conclusion de Maxwell** : La lumière est une onde électromagnétique !
+
+# Application au WiFi
+
+## Onde Plane
+
+Pour une onde WiFi se propageant dans la direction $x$, la solution la plus simple est une **onde plane** :
+
+$$\mathbf{E}(x,t) = E_0 \sin(kx - \omega t)$$
+
+où :
+- $E_0$ = amplitude du champ électrique
+- $k = \frac{2\pi}{\lambda}$ = nombre d'onde (rad/m)
+- $\omega = 2\pi f$ = fréquence angulaire (rad/s)
+- $\lambda$ = longueur d'onde (m)
+- $f$ = fréquence (Hz)
+
+### Relations Fondamentales
+
+```{r}
+# Fréquence WiFi 2.4 GHz
+freq <- FREQ_WIFI_2_4GHZ
+
+# Calculer les paramètres de l'onde
+lambda <- C_LIGHT / freq
+k <- 2 * pi / lambda
+omega <- 2 * pi * freq
+period <- 1 / freq
+
+cat("Paramètres de l'onde WiFi 2.4 GHz :\n")
+cat(sprintf("  Fréquence (f) : %.2e Hz\n", freq))
+cat(sprintf("  Longueur d'onde (λ) : %.4f m = %.2f cm\n", lambda, lambda * 100))
+cat(sprintf("  Nombre d'onde (k) : %.2f rad/m\n", k))
+cat(sprintf("  Fréquence angulaire (ω) : %.2e rad/s\n", omega))
+cat(sprintf("  Période (T) : %.2e s\n", period))
+```
+
+## Relation de Dispersion
+
+Pour les ondes électromagnétiques dans le vide :
+
+$$\omega = ck$$
+
+ou de façon équivalente :
+
+$$\lambda f = c$$
+
+### Vérification
+
+```{r}
+# Vérifier la relation λf = c
+product <- lambda * freq
+
+cat(sprintf("λ × f = %.6e m/s\n", product))
+cat(sprintf("c = %.6e m/s\n", C_LIGHT))
+cat(sprintf("Correspond ? %s\n", 
+            ifelse(abs(product - C_LIGHT) < 1, "✓ OUI", "✗ NON")))
+```
+
+# Implémentation dans WaveEM
+
+## Onde Circulaire 2D
+
+Pour un routeur WiFi (source ponctuelle), on utilise une **onde circulaire** :
+
+$$E(r,t) = \frac{E_0}{r} \sin(kr - \omega t)$$
+
+Le facteur $\frac{1}{r}$ représente l'**atténuation géométrique** en 2D.
+
+### Simulation
+
+```{r fig.width=8, fig.height=6}
+# Créer une simulation
+wave <- wifi_wave(
+  source_x = 5,
+  source_y = 5,
+  frequency = FREQ_WIFI_2_4GHZ,
+  grid_size = 10,
+  resolution = 100,
+  time_steps = 50
+)
+
+# Visualiser à un instant donné
+plot_wifi(
+  wave,
+  time_point = 25,  # Milieu de la simulation
+  title = "Onde Circulaire WiFi - Instant t = 25"
+)
+```
+
+## Atténuation en Espace Libre
+
+La **formule de Friis** donne l'atténuation du signal avec la distance :
+
+$$\text{Path Loss (dB)} = 20 \log_{10}(d) + 20 \log_{10}(f) + 20 \log_{10}\left(\frac{4\pi}{c}\right)$$
+
+### Calcul Pratique
+
+```{r}
+# Atténuation à différentes distances pour WiFi 2.4 GHz
+distances <- c(1, 5, 10, 20, 50)
+freq <- FREQ_WIFI_2_4GHZ
+
+cat("Atténuation en espace libre (WiFi 2.4 GHz) :\n")
+cat("Distance | Path Loss\n")
+cat("---------|----------\n")
+
+for (d in distances) {
+  pl <- free_space_path_loss(d, freq)
+  cat(sprintf("%4d m   | %6.1f dB\n", d, pl))
+}
+```
+
+**Observation** : Chaque doublement de distance ajoute ~6 dB d'atténuation !
+
+## Effet des Obstacles
+
+Un mur atténue le signal selon sa composition. On modélise cela par une **perte supplémentaire en dB** :
+
+$$P_{\text{après mur}} = P_{\text{avant mur}} - \text{Atténuation}_{\text{mur}}$$
+
+### Atténuations Typiques
+
+```{r}
+cat("Atténuation des matériaux (WiFi 2.4 GHz) :\n")
+cat("Matériau    | Atténuation\n")
+cat("------------|------------\n")
+
+for (material in names(ATTENUATION_DB)) {
+  att <- ATTENUATION_DB[[material]]
+  cat(sprintf("%-11s | %3d dB\n", material, att))
+}
+```
+
+### Simulation avec Mur
+
+```{r fig.width=12, fig.height=5}
+library(gridExtra)
+
+# Sans mur
+wave_no_wall <- wifi_wave(
+  source_x = 3,
+  source_y = 5,
+  grid_size = 10,
+  walls = NULL,
+  resolution = 60,
+  time_steps = 10
+)
+
+# Avec mur en béton
+mur <- list(x1 = 5, y1 = 0, x2 = 5, y2 = 10, attenuation_db = 12)
+wave_with_wall <- wifi_wave(
+  source_x = 3,
+  source_y = 5,
+  grid_size = 10,
+  walls = list(mur),
+  resolution = 60,
+  time_steps = 10
+)
+
+# Comparer visuellement
+p1 <- plot_wifi(wave_no_wall, title = "Sans Mur", use_dbm = TRUE)
+p2 <- plot_wifi(wave_with_wall, title = "Avec Mur (12 dB)", 
+                use_dbm = TRUE, show_walls = TRUE)
+
+grid.arrange(p1, p2, ncol = 2)
+```
+
+# Vecteur de Poynting
+
+Le **vecteur de Poynting** $\mathbf{S}$ représente le flux d'énergie électromagnétique :
+
+$$\mathbf{S} = \frac{1}{\mu_0} \mathbf{E} \times \mathbf{B}$$
+
+### Propriétés
+
+- Direction : direction de propagation de l'onde
+- Magnitude : puissance par unité de surface (W/m²)
+- $|\mathbf{S}| \propto E^2 \propto B^2$
+
+### Intensité du Signal
+
+Dans WaveEM, l'intensité affichée est proportionnelle à $|\mathbf{S}|$ :
+
+$$I \propto E^2 \propto \frac{1}{r^2}$$
+
+```{r}
+# Exemple de calcul d'intensité
+E0 <- 1  # Champ E normalisé
+distances <- c(1, 2, 5, 10)
+
+cat("Intensité vs Distance :\n")
+cat("Distance | Intensité Relative\n")
+cat("---------|-------------------\n")
+
+for (r in distances) {
+  intensity <- (E0 / r)^2
+  cat(sprintf("%4d m   | %.4f\n", r, intensity))
+}
+```
+
+# Équations de Maxwell en Contexte
+
+## Forme Intégrale vs Différentielle
+
+Les équations de Maxwell existent sous deux formes :
+
+### Forme Différentielle (utilisée ici)
+
+- $\nabla \cdot \mathbf{E} = \rho/\varepsilon_0$
+- $\nabla \cdot \mathbf{B} = 0$
+- $\nabla \times \mathbf{E} = -\partial \mathbf{B}/\partial t$
+- $\nabla \times \mathbf{B} = \mu_0 \mathbf{J} + \mu_0\varepsilon_0 \partial \mathbf{E}/\partial t$
+
+**Avantage** : Compactes, élégantes, adaptées aux calculs
+
+### Forme Intégrale
+
+$$\oint \mathbf{E} \cdot d\mathbf{A} = \frac{Q}{\varepsilon_0}$$
+$$\oint \mathbf{B} \cdot d\mathbf{A} = 0$$
+$$\oint \mathbf{E} \cdot d\mathbf{l} = -\frac{d\Phi_B}{dt}$$
+$$\oint \mathbf{B} \cdot d\mathbf{l} = \mu_0 I + \mu_0\varepsilon_0 \frac{d\Phi_E}{dt}$$
+
+**Avantage** : Plus intuitives physiquement
+
+## Simplifications pour WiFi
+
+Pour le WiFi (ondes dans le vide, pas de charges libres) :
+
+- $\rho = 0$ (pas de charges)
+- $\mathbf{J} = 0$ (pas de courant)
+
+Les équations deviennent :
+
+$$\nabla \cdot \mathbf{E} = 0$$
+$$\nabla \cdot \mathbf{B} = 0$$
+$$\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}$$
+$$\nabla \times \mathbf{B} = \mu_0\varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}$$
+
+C'est cette version simplifiée qu'implémente WaveEM !
+
+# Limitations et Extensions
+
+## Limitations du Modèle Actuel
+
+1. **2D seulement** : Pas de variation en hauteur
+2. **Murs simples** : Représentés par des lignes
+3. **Pas de réflexions multiples** : Un seul passage à travers les murs
+4. **Milieu homogène** : Même permittivité partout
+
+## Extensions Possibles (v2.0)
+
+1. **Simulation 3D complète**
+2. **Réflexions et diffractions** sur les murs
+3. **Milieux dispersifs** (ε et μ dépendant de la fréquence)
+4. **Interférences** entre plusieurs sources
+5. **Effet Doppler** pour sources en mouvement
+
+# Références
+
+## Textes Classiques
+
+1. **Griffiths, D.J.** (2017). *Introduction to Electrodynamics*. 4th ed.
+   - Chapitre 9 : Electromagnetic Waves
+
+2. **Jackson, J.D.** (1998). *Classical Electrodynamics*. 3rd ed.
+   - Référence avancée
+
+3. **Feynman, R.P.** (1964). *The Feynman Lectures on Physics*, Vol. II
+   - Approche intuitive et pédagogique
+
+## Ressources en Ligne
+
+- **MIT OpenCourseWare** : 8.02 Electricity and Magnetism
+- **Khan Academy** : Electromagnetic waves
+- **3Blue1Brown** : Visualisations animées
+
+## Articles Originaux
+
+- **Maxwell, J.C.** (1865). "A Dynamical Theory of the Electromagnetic Field"
+  - L'article qui a tout changé !
+
+---
+
+**Vous avez maintenant les bases théoriques pour comprendre comment WaveEM fonctionne !** 🎓⚡

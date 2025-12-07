@@ -1,0 +1,37 @@
+Package: WaveEM
+Type: Package
+Title: Simulation et Visualisation de Propagation d'Ondes Électromagnétiques WiFi
+Version: 1.0.0
+Date: 2025-12-04
+Authors@R: person("KONO TCHOUMBA JORDAN", 
+                  email = "tchoumbajordan@gmail.com",
+                  role = c("aut", "cre")
+                  )
+Description: Ce package permet de simuler et visualiser la propagation d'ondes 
+    électromagnétiques (WiFi, 4G, 5G) dans des environnements 2D avec obstacles.
+    Il implémente les équations de Maxwell simplifiées pour calculer
+    l'intensité du signal en chaque point de l'espace et à différents instants.
+    Les utilisateurs peuvent optimiser la position de routeurs WiFi,
+    analyser l'effet des murs et obstacles, et créer des visualisations
+    et animations de la propagation des ondes. Application pédagogique
+    idéale pour comprendre l'électromagnétisme et ses applications pratiques.
+License: MIT + file LICENSE
+URL: https://github.com/KonoTJ/WaveEM
+BugReports: https://github.com/KonoTJ/WaveEM/issues
+Encoding: UTF-8
+LazyData: true
+Depends: 
+    R (>= 4.0.0)
+Imports:
+    ggplot2 (>= 3.3.0),
+    gganimate (>= 1.0.7),
+    gifski (>= 1.4.3),
+    gridExtra (>= 2.3)
+Suggests:
+    testthat (>= 3.0.0),
+    knitr (>= 1.30),
+    rmarkdown (>= 2.0)
+VignetteBuilder: knitr
+RoxygenNote: 7.3.3
+Roxygen: list(markdown = TRUE)
+Language: fr
