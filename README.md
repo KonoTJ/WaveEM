@@ -25,7 +25,7 @@
 ```r
 # Install from GitHub (recommended)
 # install.packages("devtools")
-devtools::install_github("your-username/WaveEM")
+devtools::install_github("KonoTJ/WaveEM")
 
 # Or install locally
 devtools::install_local("path/to/WaveEM")
@@ -363,7 +363,7 @@ This project is under MIT License. See [LICENSE](LICENSE) file for details.
 ## 🙏 Acknowledgments
 
 - Maxwell's equations and EM theory: James Clerk Maxwell
-- Inspiration: MIT OpenCourseWare Electromagnetics courses
+- Inspiration: HIGHER NATIONAL POLYTECHNIQUE SCHOOL OF DOUALA Courses
 - Visualizations: `ggplot2` package by Hadley Wickham
 - Animations: `gganimate` package by Thomas Lin Pedersen
 
